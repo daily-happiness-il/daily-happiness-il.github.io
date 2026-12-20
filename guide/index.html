@@ -64,7 +64,12 @@ nav div a{display:flex;align-items:center;justify-content:center;min-height:44px
 {document.querySelectorAll('.share').forEach(b=>b.addEventListener('click',async()=>{const t=b.textContent,SITE='https://daily-happiness-il.github.io/guide/';
  if(navigator.share){try{await navigator.share({title:document.title,url:SITE});T('share_sent');return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(SITE);T('link_copied');b.textContent='הקישור הועתק, אפשר להדביק בהודעה'}catch(e){b.textContent=SITE}setTimeout(()=>b.textContent=t,4000)}))}
-const T=e=>{try{window.clarity&&clarity('event',e)}catch(_){}};
+let NT=0;try{if(/[?&]notrack/.test(location.search))localStorage.setItem('notrack',1);NT=!!localStorage.getItem('notrack')}catch(_){}
+const H=k=>{if(NT)return;try{fetch('https://abacus.jasoncameron.dev/hit/dhg7q3k/'+k,{keepalive:true}).catch(()=>{})}catch(_){}};
+const once=k=>{try{if(sessionStorage.getItem(k))return 0;sessionStorage.setItem(k,1)}catch(_){}return 1};
+const T=e=>{if(/^(saw_|stayed_)/.test(e)&&!once(e))return;H(e)};
+if(once('visit')){const n=new Date(),d=''+n.getFullYear()+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0');H('visits');H('v'+d);
+ try{if(!localStorage.getItem('seen')){localStorage.setItem('seen',1);H('people');H('p'+d)}}catch(_){}}
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){T('saw_'+x.target.id);io.unobserve(x.target)}}),{threshold:.4});
 document.querySelectorAll('section').forEach(s=>io.observe(s));
 document.addEventListener('click',e=>{const a=e.target.closest('a,button');if(!a)return;

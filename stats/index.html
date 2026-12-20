@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>נתוני המדריך</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>body{margin:0;font:16px/1.5 Heebo,Arial,sans-serif;color:#1E2E3B;background:#E9F4FA}main{max-width:620px;margin:auto;padding:24px 18px 40px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;color:#336D8C;margin:26px 0 8px}.sub{color:#4A6072;font-size:14px;margin:0}
+.k{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.c{background:#fff;border-radius:12px;padding:12px 14px}.c b{display:block;font-size:30px;font-weight:900;line-height:1.1}.c span{font-size:14px;color:#4A6072}
+.r{display:grid;grid-template-columns:150px 1fr 44px;align-items:center;gap:8px;margin:5px 0;font-size:14px}.bar{height:14px;background:#CFE6F3;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:#336D8C}.r em{font-style:normal;font-weight:700;text-align:left}
+.note{font-size:13px;color:#4A6072;margin-top:28px}</style></head><body><main>
+<h1>נתוני המדריך</h1><p class="sub" id="upd">טוען...</p>
+<h2>כמה נכנסו</h2><div class="k"><div class="c"><b id="visits">–</b><span>כניסות</span></div><div class="c"><b id="people">–</b><span>אנשים שונים</span></div><div class="c"><b id="vt">–</b><span>כניסות היום</span></div><div class="c"><b id="pt">–</b><span>אנשים חדשים היום</span></div></div>
+<h2>כניסות ב-7 הימים האחרונים</h2><div id="days"></div>
+<h2>עד איפה גללו</h2><div id="scroll"></div>
+<h2>כמה זמן נשארו</h2><div id="time"></div>
+<h2>שיתופים ולחיצות</h2><div id="acts"></div>
+<h2>על מה לחצו ברשימת התרגילים</h2><div id="menu"></div>
+<p class="note">הנתונים מתעדכנים בכל כניסה לעמוד. "אנשים שונים" נספר לפי טלפון או מחשב, כך שמי שנכנס משני מכשירים נספר פעמיים. הכניסות שלך לא נספרות.</p>
+</main><script>
+const G=k=>fetch('https://abacus.jasoncameron.dev/get/dhg7q3k/'+k).then(r=>r.ok?r.json():{value:0}).then(j=>j.value||0).catch(()=>0);
+const ds=i=>{const n=new Date(Date.now()-i*864e5);return{k:''+n.getFullYear()+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0'),l:n.getDate()+'.'+(n.getMonth()+1)}};
+const T=['','תודה אחת','15 שניות של התענגות','שיר אחד','מיקרו-קשר','מחמאה אחת','לאחל בלב','צילום בטבע','לחייך בכוונה','משפט טוב לעצמכם','למה אני מחכה מחר'];
+function rows(el,items,base){const m=Math.max(base||0,...items.map(x=>x[1]),1);document.getElementById(el).innerHTML=items.map(([l,v])=>`<div class="r"><span>${l}</span><div class="bar"><i style="width:${v/m*100}%"></i></div><em>${v}</em></div>`).join('')}
+(async()=>{const days=[...Array(7)].map((_,i)=>ds(i));
+const keys=['visits','people',...days.map(d=>'v'+d.k),'p'+days[0].k,'saw_intro','saw_how',...[...Array(10)].map((_,i)=>'saw_ex-'+(i+1)),'saw_end','saw_research','stayed_30s','stayed_60s','stayed_180s','stayed_300s','share_click','share_sent','link_copied','instagram_click','nav_exercises',...[...Array(10)].map((_,i)=>'menu_ex-'+(i+1))];
+const v={};for(let i=0;i<keys.length;i+=28){if(i){document.getElementById('upd').textContent='טוען... עוד כמה שניות';await new Promise(r=>setTimeout(r,10500))}await Promise.all(keys.slice(i,i+28).map(async k=>v[k]=await G(k)))}
+const s=(id,x)=>document.getElementById(id).textContent=x;s('visits',v.visits);s('people',v.people);s('vt',v['v'+days[0].k]);s('pt',v['p'+days[0].k]);
+rows('days',days.map(d=>[d.l,v['v'+d.k]]));
+rows('scroll',[['פתחו את המדריך',v.visits],['לפני שמתחילים',v.saw_intro],['איך משתמשים',v.saw_how],...[...Array(10)].map((_,i)=>['תרגיל '+(i+1)+' · '+T[i+1],v['saw_ex-'+(i+1)]]),['לסיום',v.saw_end],['רוצים להעמיק',v.saw_research]]);
+rows('time',[['חצי דקה ומעלה',v.stayed_30s],['דקה ומעלה',v.stayed_60s],['3 דקות ומעלה',v.stayed_180s],['5 דקות ומעלה',v.stayed_300s]],v.visits);
+rows('acts',[['לחצו "לשתף"',v.share_click],['שלחו בפועל',v.share_sent],['העתיקו קישור',v.link_copied],['עברו לאינסטגרם',v.instagram_click],['לחצו "תרגילים" למטה',v.nav_exercises]]);
+rows('menu',[...Array(10)].map((_,i)=>[(i+1)+' · '+T[i+1],v['menu_ex-'+(i+1)]]));
+s('upd','עודכן עכשיו, '+new Date().toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}))})();
+</script></body></html>
